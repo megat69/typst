@@ -781,6 +781,29 @@ impl Array {
         Ok(result)
     }
 
+    /// Combine all items in the array into one following the given function.
+    #[func(since = "0.16.0")]
+    pub fn join_custom(
+        self,
+        engine: &mut Engine,
+        context: Tracked<Context>,
+        /// The joining function. Must have two parameters : the current
+        // element, and the length of the array.
+        joiner: Spanned<Func>,
+    ) -> StrResult<Value>
+    {
+        let len = self.0.len();
+
+        let mut result = Value::None;
+        for item in self {
+            let converted_item = joiner.call(engine, context, [item, Value::Int(len as i64)]);
+
+            result = ops::join(result, converted_item.unwrap())?;
+        }
+
+        Ok(result)
+    }
+
     /// Returns an array with a copy of the separator value placed between
     /// adjacent elements.
     ///
