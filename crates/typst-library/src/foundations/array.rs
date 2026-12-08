@@ -746,6 +746,9 @@ impl Array {
         /// A value to insert between each item of the array.
         #[default]
         separator: Option<Value>,
+        /// An alternative separator between penultimate item and its previous item.
+        #[named]
+        penultimate: Option<Value>,
         /// An alternative separator between the last two items.
         #[named]
         last: Option<Value>,
@@ -765,11 +768,14 @@ impl Array {
         let separator = separator.unwrap_or(Value::None);
 
         let mut last = last;
+        let mut penultimate = penultimate;
         let mut result = Value::None;
         for (i, value) in self.into_iter().enumerate() {
             if i > 0 {
                 if i + 1 == len && last.is_some() {
                     result = ops::join(result, last.take().unwrap())?;
+                } else if i + 2 == len && len > 2 && penultimate.is_some() {
+                    result = ops::join(result, penultimate.take().unwrap())?;
                 } else {
                     result = ops::join(result, separator.clone())?;
                 }
